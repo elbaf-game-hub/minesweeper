@@ -1,5 +1,11 @@
 name: minesweeper
 description: Minesweeper — Game Hub module.
+
+# Mobile bundle identifiers
+#   Android: applicationId = com.elbaftech.game_hub.minesweeper
+#   iOS:     CFBundleIdentifier = com.elbaftech.game_hub.minesweeper
+#   Apply with: ./tool/apply_bundle_ids.sh minesweeper
+#
 version: 0.1.0
 publish_to: none
 
