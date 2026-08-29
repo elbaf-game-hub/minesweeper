@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:game_module/game_module.dart';
+library minesweeper;
 
-part 'src/minesweeper_module.dart';
-part 'src/minesweeper_page.dart';
+export 'src/minesweeper_module.dart';
+export 'src/minesweeper_page.dart';
+export 'src/minesweeper_state.dart';

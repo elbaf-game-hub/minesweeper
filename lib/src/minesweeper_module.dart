@@ -1,4 +1,7 @@
-part of '../minesweeper.dart';
+import 'package:flutter/material.dart';
+import 'package:game_module/game_module.dart';
+
+import 'minesweeper_page.dart';
 
 GameModule get minesweeperModule => const _MinesweeperModule();
 
@@ -10,7 +13,7 @@ class _MinesweeperModule implements GameModule {
         id: 'minesweeper',
         name: 'Minesweeper',
         description: 'Reveal safe cells, flag the mines.',
-        icon: Icons.bomb_outlined,
+        icon: Icons.grid_on_outlined,
         color: Color(0xFF787C7E),
         build: _buildPage,
       );
