@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:game_assets/game_assets.dart';
 
 import 'minesweeper_state.dart';
@@ -16,17 +15,6 @@ class _MinesweeperPageState extends State<MinesweeperPage> {
   late MinesweeperState _state;
   Timer? _timer;
   bool _dialogShown = false;
-
-  static const _numberColors = <int, Color>{
-    1: Color(0xFF1976D2), // Blue
-    2: Color(0xFF388E3C), // Green
-    3: Color(0xFFD32F2F), // Red
-    4: Color(0xFF512DA8), // Deep Purple
-    5: Color(0xFF795548), // Brown
-    6: Color(0xFF0097A7), // Teal
-    7: Color(0xFF212121), // Dark
-    8: Color(0xFF757575), // Grey
-  };
 
   @override
   void initState() {
@@ -221,65 +209,79 @@ class _MinesweeperPageState extends State<MinesweeperPage> {
     }
   }
 
+  static const _numberColors = <int, Color>{
+    1: Color(0xFF38BDF8), // Light Sky Blue
+    2: Color(0xFF34D399), // Emerald
+    3: Color(0xFFF87171), // Coral Red
+    4: Color(0xFFA855F7), // Purple
+    5: Color(0xFFFBBF24), // Amber
+    6: Color(0xFF22D3EE), // Cyan
+    7: Color(0xFFF472B6), // Pink
+    8: Color(0xFFFFFFFF), // White
+  };
+
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: buildGameTheme(Brightness.light),
+      data: buildGameTheme(Brightness.dark),
       child: Scaffold(
+        backgroundColor: const Color(0xFF0B1120),
         appBar: GameAppBar(
           title: 'Minesweeper',
           score: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Mine counter
+              // Mine counter capsule
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.black87,
-                  borderRadius: BorderRadius.circular(6),
+                  color: const Color(0xFF0F172A),
+                  borderRadius: BorderRadius.circular(GameTokens.radiusSm),
+                  border: Border.all(color: Colors.redAccent.withValues(alpha: 0.3)),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.flag, color: Colors.redAccent, size: 16),
+                    const Icon(Icons.flag_rounded, color: Colors.redAccent, size: 16),
                     const SizedBox(width: 4),
                     Text(
-                      '${_state.remainingMines}'.padLeft(3, ' '),
+                      '${_state.remainingMines}'.padLeft(3, '0'),
                       style: const TextStyle(
                         color: Colors.redAccent,
                         fontFamily: 'monospace',
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 14,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               // Smiley button
               IconButton(
                 tooltip: 'Reset board',
-                icon: Icon(_smileyIcon(), size: 28),
+                icon: Icon(_smileyIcon(), size: 26, color: Colors.amber),
                 onPressed: () => _restart(),
               ),
-              const SizedBox(width: 8),
-              // Timer
+              const SizedBox(width: 6),
+              // Timer capsule
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.black87,
-                  borderRadius: BorderRadius.circular(6),
+                  color: const Color(0xFF0F172A),
+                  borderRadius: BorderRadius.circular(GameTokens.radiusSm),
+                  border: Border.all(color: Colors.cyanAccent.withValues(alpha: 0.3)),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.timer, color: Colors.redAccent, size: 16),
+                    const Icon(Icons.timer_outlined, color: Colors.cyanAccent, size: 16),
                     const SizedBox(width: 4),
                     Text(
                       _formatDuration(_state.elapsed),
                       style: const TextStyle(
-                        color: Colors.redAccent,
+                        color: Colors.cyanAccent,
                         fontFamily: 'monospace',
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 14,
                       ),
                     ),
                   ],
@@ -292,34 +294,27 @@ class _MinesweeperPageState extends State<MinesweeperPage> {
         body: SafeArea(
           child: Column(
             children: [
-              const SizedBox(height: 12),
-              // Difficulty Selector
+              const SizedBox(height: 8),
+              // Modern Difficulty Selector
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: SegmentedButton<Difficulty>(
-                  segments: const [
-                    ButtonSegment(
-                      value: Difficulty.beginner,
-                      label: Text('Beginner'),
-                    ),
-                    ButtonSegment(
-                      value: Difficulty.intermediate,
-                      label: Text('Medium'),
-                    ),
-                    ButtonSegment(
-                      value: Difficulty.expert,
-                      label: Text('Expert'),
-                    ),
-                  ],
-                  selected: {_state.difficulty},
-                  onSelectionChanged: (selected) {
-                    if (selected.isNotEmpty) {
-                      _restart(selected.first);
-                    }
-                  },
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF030712),
+                    borderRadius: BorderRadius.circular(GameTokens.radiusLg),
+                    border: Border.all(color: const Color(0xFF1E293B)),
+                  ),
+                  child: Row(
+                    children: [
+                      _buildDifficultyTab('Beginner', Difficulty.beginner),
+                      _buildDifficultyTab('Medium', Difficulty.intermediate),
+                      _buildDifficultyTab('Expert', Difficulty.expert),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               // Board Area
               Expanded(
                 child: Padding(
@@ -336,6 +331,33 @@ class _MinesweeperPageState extends State<MinesweeperPage> {
     );
   }
 
+  Widget _buildDifficultyTab(String label, Difficulty diff) {
+    final isSelected = _state.difficulty == diff;
+    return Expanded(
+      child: GestureDetector(
+        onTap: () => _restart(diff),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            color: isSelected ? GameTokens.primary : Colors.transparent,
+            borderRadius: BorderRadius.circular(GameTokens.radiusMd),
+          ),
+          child: Center(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                color: isSelected ? Colors.white : Colors.white60,
+                fontSize: 13,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildBoard(BuildContext context) {
     if (_state.difficulty == Difficulty.beginner) {
       // 9x9 grid fits comfortably in aspect ratio
@@ -343,11 +365,18 @@ class _MinesweeperPageState extends State<MinesweeperPage> {
         aspectRatio: _state.cols / _state.rows,
         child: Container(
           decoration: BoxDecoration(
-            color: GameTokens.boardDark,
-            borderRadius: BorderRadius.circular(GameTokens.radiusMd),
-            border: Border.all(color: Colors.grey.shade400, width: 2),
+            color: const Color(0xFF030712),
+            borderRadius: BorderRadius.circular(GameTokens.radiusLg),
+            border: Border.all(color: const Color(0xFF1E293B), width: 2),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.5),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
+              ),
+            ],
           ),
-          padding: const EdgeInsets.all(4),
+          padding: const EdgeInsets.all(8),
           child: LayoutBuilder(
             builder: (context, constraints) {
               final cellSize = constraints.maxWidth / _state.cols;
@@ -357,8 +386,8 @@ class _MinesweeperPageState extends State<MinesweeperPage> {
                 itemCount: _state.totalCells,
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: _state.cols,
-                  mainAxisSpacing: 1,
-                  crossAxisSpacing: 1,
+                  mainAxisSpacing: 3,
+                  crossAxisSpacing: 3,
                   childAspectRatio: 1,
                 ),
                 itemBuilder: (context, index) => _buildCell(index, cellSize),
@@ -376,25 +405,25 @@ class _MinesweeperPageState extends State<MinesweeperPage> {
       maxScale: 2.5,
       child: Container(
         decoration: BoxDecoration(
-          color: GameTokens.boardDark,
-          borderRadius: BorderRadius.circular(GameTokens.radiusMd),
-          border: Border.all(color: Colors.grey.shade400, width: 2),
+          color: const Color(0xFF030712),
+          borderRadius: BorderRadius.circular(GameTokens.radiusLg),
+          border: Border.all(color: const Color(0xFF1E293B), width: 2),
         ),
-        padding: const EdgeInsets.all(6),
+        padding: const EdgeInsets.all(8),
         child: SizedBox(
-          width: _state.cols * 32.0,
-          height: _state.rows * 32.0,
+          width: _state.cols * 34.0,
+          height: _state.rows * 34.0,
           child: GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: _state.totalCells,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: _state.cols,
-              mainAxisSpacing: 1,
-              crossAxisSpacing: 1,
+              mainAxisSpacing: 3,
+              crossAxisSpacing: 3,
               childAspectRatio: 1,
             ),
-            itemBuilder: (context, index) => _buildCell(index, 32.0),
+            itemBuilder: (context, index) => _buildCell(index, 34.0),
           ),
         ),
       ),
@@ -405,25 +434,6 @@ class _MinesweeperPageState extends State<MinesweeperPage> {
     final cell = _state.cells[index];
     final row = _state.rowOf(index);
     final col = _state.colOf(index);
-
-    String assetName;
-    if (cell.isRevealed) {
-      if (cell.isMine) {
-        if (_state.fatalIndex == index) {
-          assetName = 'cell_mine_red.svg';
-        } else {
-          assetName = 'cell_mine.svg';
-        }
-      } else {
-        assetName = 'cell_revealed.svg';
-      }
-    } else {
-      if (cell.isFlagged) {
-        assetName = 'cell_flag.svg';
-      } else {
-        assetName = 'cell_hidden.svg';
-      }
-    }
 
     final semanticLabel = cell.isRevealed
         ? (cell.isMine
@@ -446,103 +456,100 @@ class _MinesweeperPageState extends State<MinesweeperPage> {
         child: Semantics(
           button: true,
           label: semanticLabel,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              SvgPicture.asset(
-                'assets/svg/minesweeper/$assetName',
-                package: 'game_assets',
-                width: size,
-                height: size,
-                fit: BoxFit.cover,
-                placeholderBuilder: (context) =>
-                    _buildFallbackCell(cell, index, size),
-              ),
-              if (cell.isRevealed && !cell.isMine && cell.adjacentMines > 0)
-                Text(
-                  '${cell.adjacentMines}',
-                  style: TextStyle(
-                    color: _numberColors[cell.adjacentMines] ?? Colors.black,
-                    fontWeight: FontWeight.w900,
-                    fontSize: size * 0.55,
-                  ),
-                ),
-            ],
-          ),
+          child: _buildModernCellWidget(cell, index, size),
         ),
       ),
     );
   }
 
-  Widget _buildFallbackCell(Cell cell, int index, double size) {
+  Widget _buildModernCellWidget(Cell cell, int index, double size) {
     if (cell.isRevealed) {
       if (cell.isMine) {
         final isFatal = _state.fatalIndex == index;
         return Container(
-          width: size,
-          height: size,
           decoration: BoxDecoration(
-            color: isFatal ? const Color(0xFFE4536A) : const Color(0xFFD8D8D8),
-            border: Border.all(color: Colors.grey.shade400, width: 0.5),
-          ),
-          child: Center(
-            child: Container(
-              width: size * 0.45,
-              height: size * 0.45,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: Color(0xFF1E1E1E),
-              ),
-            ),
-          ),
-        );
-      } else {
-        return Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: const Color(0xFFD8D8D8),
-            border: Border.all(color: Colors.grey.shade400, width: 0.5),
-          ),
-        );
-      }
-    } else {
-      if (cell.isFlagged) {
-        return Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: const Color(0xFFC0C0C0),
-            border: Border(
-              top: const BorderSide(color: Colors.white, width: 2),
-              left: const BorderSide(color: Colors.white, width: 2),
-              right: BorderSide(color: Colors.grey.shade700, width: 2),
-              bottom: BorderSide(color: Colors.grey.shade700, width: 2),
-            ),
+            color: isFatal ? const Color(0xFFEF4444) : const Color(0xFF1E293B),
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(color: isFatal ? Colors.white : Colors.redAccent.withValues(alpha: 0.5)),
           ),
           child: Center(
             child: Icon(
-              Icons.flag,
-              color: const Color(0xFFD32F2F),
-              size: size * 0.6,
-            ),
-          ),
-        );
-      } else {
-        return Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: const Color(0xFFC0C0C0),
-            border: Border(
-              top: const BorderSide(color: Colors.white, width: 2),
-              left: const BorderSide(color: Colors.white, width: 2),
-              right: BorderSide(color: Colors.grey.shade700, width: 2),
-              bottom: BorderSide(color: Colors.grey.shade700, width: 2),
+              Icons.brightness_7_rounded,
+              color: isFatal ? Colors.white : const Color(0xFFEF4444),
+              size: size * 0.65,
             ),
           ),
         );
       }
+
+      // Empty or numbered revealed cell
+      return Container(
+        decoration: BoxDecoration(
+          color: const Color(0xFF0F172A),
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(color: const Color(0xFF1E293B), width: 0.5),
+        ),
+        child: Center(
+          child: cell.adjacentMines > 0
+              ? Text(
+                  '${cell.adjacentMines}',
+                  style: TextStyle(
+                    color: _numberColors[cell.adjacentMines] ?? Colors.white,
+                    fontWeight: FontWeight.w900,
+                    fontSize: size * 0.55,
+                  ),
+                )
+              : null,
+        ),
+      );
     }
+
+    // Hidden or Flagged cell
+    if (cell.isFlagged) {
+      return Container(
+        decoration: BoxDecoration(
+          color: const Color(0xFF1E293B),
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(color: const Color(0xFF334155), width: 1),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.3),
+              blurRadius: 2,
+              offset: const Offset(0, 1),
+            ),
+          ],
+        ),
+        child: Center(
+          child: Icon(
+            Icons.flag_rounded,
+            color: const Color(0xFFEF4444),
+            size: size * 0.6,
+          ),
+        ),
+      );
+    }
+
+    // Standard unrevealed 3D tactile tile
+    return Container(
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF334155), Color(0xFF1E293B)],
+        ),
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(
+          color: const Color(0xFF475569),
+          width: 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.25),
+            blurRadius: 2,
+            offset: const Offset(0, 1),
+          ),
+        ],
+      ),
+    );
   }
 }
