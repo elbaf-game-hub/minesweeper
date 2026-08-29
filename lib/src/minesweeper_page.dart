@@ -455,6 +455,8 @@ class _MinesweeperPageState extends State<MinesweeperPage> {
                 width: size,
                 height: size,
                 fit: BoxFit.cover,
+                placeholderBuilder: (context) =>
+                    _buildFallbackCell(cell, index, size),
               ),
               if (cell.isRevealed && !cell.isMine && cell.adjacentMines > 0)
                 Text(
@@ -470,5 +472,77 @@ class _MinesweeperPageState extends State<MinesweeperPage> {
         ),
       ),
     );
+  }
+
+  Widget _buildFallbackCell(Cell cell, int index, double size) {
+    if (cell.isRevealed) {
+      if (cell.isMine) {
+        final isFatal = _state.fatalIndex == index;
+        return Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: isFatal ? const Color(0xFFE4536A) : const Color(0xFFD8D8D8),
+            border: Border.all(color: Colors.grey.shade400, width: 0.5),
+          ),
+          child: Center(
+            child: Container(
+              width: size * 0.45,
+              height: size * 0.45,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: Color(0xFF1E1E1E),
+              ),
+            ),
+          ),
+        );
+      } else {
+        return Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: const Color(0xFFD8D8D8),
+            border: Border.all(color: Colors.grey.shade400, width: 0.5),
+          ),
+        );
+      }
+    } else {
+      if (cell.isFlagged) {
+        return Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: const Color(0xFFC0C0C0),
+            border: Border(
+              top: const BorderSide(color: Colors.white, width: 2),
+              left: const BorderSide(color: Colors.white, width: 2),
+              right: BorderSide(color: Colors.grey.shade700, width: 2),
+              bottom: BorderSide(color: Colors.grey.shade700, width: 2),
+            ),
+          ),
+          child: Center(
+            child: Icon(
+              Icons.flag,
+              color: const Color(0xFFD32F2F),
+              size: size * 0.6,
+            ),
+          ),
+        );
+      } else {
+        return Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: const Color(0xFFC0C0C0),
+            border: Border(
+              top: const BorderSide(color: Colors.white, width: 2),
+              left: const BorderSide(color: Colors.white, width: 2),
+              right: BorderSide(color: Colors.grey.shade700, width: 2),
+              bottom: BorderSide(color: Colors.grey.shade700, width: 2),
+            ),
+          ),
+        );
+      }
+    }
   }
 }
